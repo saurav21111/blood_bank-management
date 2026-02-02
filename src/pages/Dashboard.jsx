@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, Heart, Database, Settings, Menu, X, LogOut, Bell } from 'lucide-react';
+import { LayoutDashboard, Users, Heart, Database, Settings, Menu, X, LogOut, Bell, Info, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BloodDonor from './BloodDonor';
 import BloodBank from './BloodBank';
@@ -9,9 +9,12 @@ import Contact from './Contact';
 import About from './About';
 
 import { donorsAPI, requestsAPI, banksAPI } from '../services/api';
-import { useEffect } from 'react';
 
-// Dashboard Overview Component with Real Data
+/**
+ * DASHBOARD OVERVIEW COMPONENT
+ * Provides high-level metrics and recent activity for the authenticated user.
+ * Theme: 'Shiny Bloody' Dark Mode.
+ */
 const DashboardOverview = () => {
   const [stats, setStats] = useState({
     totalDonors: 0,
@@ -21,6 +24,7 @@ const DashboardOverview = () => {
   const [recentActivity, setRecentActivity] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Synchronize dashboard state with backend data
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -34,7 +38,7 @@ const DashboardOverview = () => {
         const requests = requestsRes.requests || [];
         const banks = banksRes.banks || [];
 
-        // Calculate total blood units
+        // Internal calculation of global blood unit volume
         let units = 0;
         banks.forEach(bank => {
           if (bank.inventory && Array.isArray(bank.inventory)) {
@@ -48,11 +52,10 @@ const DashboardOverview = () => {
           totalUnits: units
         });
 
-        // Recent activity from requests
         setRecentActivity(requests.slice(0, 5));
 
       } catch (error) {
-        console.error('Error fetching dashboard data:', error);
+        console.error('Data Sync Error:', error);
       } finally {
         setLoading(false);
       }
@@ -62,69 +65,83 @@ const DashboardOverview = () => {
   }, []);
 
   if (loading) {
-    return <div className="p-10 text-center"><div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-rose-600 mx-auto"></div></div>;
+    return (
+      <div className="flex flex-col items-center justify-center p-20 gap-4">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-red-600 border-t-transparent shadow-[0_0_20px_rgba(220,38,38,0.3)]"></div>
+        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">Accessing Network Stats...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 transition-all hover:shadow-md">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-600">Total Donors</h3>
-            <Users className="text-rose-500 bg-rose-50 p-2 rounded-lg h-8 w-8" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{stats.totalDonors}</p>
-          <p className="text-sm text-gray-500 mt-2">Registered donors</p>
-        </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 transition-all hover:shadow-md">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-600">Pending Requests</h3>
-            <Heart className="text-rose-500 bg-rose-50 p-2 rounded-lg h-8 w-8" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{stats.pendingRequests}</p>
-          <p className="text-sm text-rose-500 mt-2">Needs attention</p>
-        </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 transition-all hover:shadow-md">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-600">Blood Units</h3>
-            <Database className="text-blue-500 bg-blue-50 p-2 rounded-lg h-8 w-8" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{stats.totalUnits}</p>
-          <p className="text-sm text-gray-500 mt-2">Available across all banks</p>
+    <div className="space-y-10">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-black text-white uppercase tracking-tighter">System <span className="text-red-600">Overview</span></h1>
+        <div className="flex items-center gap-2 text-[10px] font-black text-gray-600 uppercase tracking-widest">
+          <div className="h-2 w-2 rounded-full bg-red-600 animate-pulse"></div>
+          Real-time Feed Active
         </div>
       </div>
 
-      {/* Recent Requests */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-100">
-          <h2 className="font-bold text-lg text-gray-800">Recent Requests</h2>
+      {/* KPI METRICS */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <StatCard
+          label="Total Guardians"
+          value={stats.totalDonors}
+          desc="Enrolled life-savers"
+          icon={Users}
+          color="bg-blue-600/10 text-blue-500 border-blue-500/20"
+        />
+        <StatCard
+          label="Critical Signals"
+          value={stats.pendingRequests}
+          desc="Broadcasts needing priority"
+          icon={Heart}
+          color="bg-red-600/10 text-red-500 border-red-500/20"
+          alert={true}
+        />
+        <StatCard
+          label="Stock Reserves"
+          value={stats.totalUnits}
+          desc="Units across all sectors"
+          icon={Database}
+          color="bg-amber-600/10 text-amber-500 border-amber-500/20"
+        />
+      </div>
+
+      {/* RECENT BROADCASTS TABLE */}
+      <div className="card-glass rounded-[2rem] border-white/5 overflow-hidden shadow-2xl">
+        <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+          <h2 className="font-black text-xs uppercase tracking-widest text-gray-400">Archived Signals</h2>
+          <Link to="/dashboard/request" className="text-[10px] font-black uppercase tracking-widest text-red-600 hover:text-white transition-colors">View All Archive</Link>
         </div>
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-white/5">
           {recentActivity.length === 0 ? (
-            <p className="p-6 text-gray-500 text-center">No recent activity</p>
+            <div className="p-20 text-center">
+              <p className="text-gray-600 font-bold uppercase text-[10px] tracking-widest">No Recent Transmission Detected</p>
+            </div>
           ) : (
             recentActivity.map((request) => (
-              <div key={request.id} className="p-4 flex items-center justify-between hover:bg-gray-50 transition">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 font-bold">
+              <div key={request.id} className="p-6 flex items-center justify-between hover:bg-red-600/5 transition-all group">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-red-600 font-black group-hover:bg-red-600 group-hover:text-white transition-all transform group-hover:rotate-3">
                     {request.requester_name ? request.requester_name[0].toUpperCase() : 'U'}
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900">
-                      {request.requester_name || 'User'} requested <span className="font-bold">{request.blood_type}</span> Blood
+                    <p className="font-black text-white uppercase tracking-tight text-sm">
+                      {request.requester_name || 'Anonymous'} <span className="text-gray-500 mx-2">//</span> <span className="text-red-500">{request.blood_type}</span>
                     </p>
-                    <p className="text-xs text-gray-500">
-                      {new Date(request.created_at).toLocaleDateString()} at {new Date(request.created_at).toLocaleTimeString()}
+                    <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mt-1">
+                      {new Date(request.created_at).toLocaleDateString()} // {new Date(request.created_at).toLocaleTimeString()}
                     </p>
                   </div>
                 </div>
-                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                    request.status === 'fulfilled' ? 'bg-green-100 text-green-800' :
-                      'bg-red-100 text-red-800'
+                <div className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full border transition-all ${request.status === 'pending' ? 'bg-amber-600/10 border-amber-600/30 text-amber-500' :
+                    request.status === 'fulfilled' ? 'bg-green-600/10 border-green-600/30 text-green-500' :
+                      'bg-red-600/10 border-red-600/30 text-red-500'
                   }`}>
-                  {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-                </span>
+                  {request.status}
+                </div>
               </div>
             ))
           )}
@@ -134,6 +151,23 @@ const DashboardOverview = () => {
   );
 };
 
+/**
+ * REUSABLE COMPONENT: Metric Card for Dashboard
+ */
+const StatCard = ({ label, value, desc, icon: Icon, color, alert }) => (
+  <div className={`card-glass p-8 rounded-[2.5rem] border-white/5 transition-all group hover:scale-[1.02] ${alert ? 'hover:border-red-600/30' : 'hover:border-white/10'}`}>
+    <div className="flex items-start justify-between mb-6">
+      <div className={`p-4 rounded-2xl border ${color} transition-transform group-hover:scale-110`}>
+        <Icon className="h-6 w-6" />
+      </div>
+      {alert && <div className="h-2 w-2 rounded-full bg-red-600 animate-ping"></div>}
+    </div>
+    <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">{label}</p>
+    <p className="text-4xl font-black text-white tracking-tighter mb-2">{value}</p>
+    <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest">{desc}</p>
+  </div>
+);
+
 const Dashboard = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
@@ -141,11 +175,12 @@ const Dashboard = () => {
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
 
   const menuItems = [
-    { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Donors', path: '/dashboard/donor', icon: Users },
-    { name: 'Blood Bank', path: '/dashboard/bank', icon: Database },
-    { name: 'Requests', path: '/dashboard/request', icon: Heart },
-    { name: 'About', path: '/dashboard/about', icon: Settings }, // Using Settings icon for About/Settings
+    { name: 'Terminal', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Guardians', path: '/dashboard/donor', icon: Users },
+    { name: 'Stock Repo', path: '/dashboard/bank', icon: Database },
+    { name: 'Emergency', path: '/dashboard/request', icon: Heart },
+    { name: 'System Info', path: '/dashboard/about', icon: Info },
+    { name: 'Comms', path: '/dashboard/contact', icon: Mail },
   ];
 
   const isActive = (path) => {
@@ -155,61 +190,69 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex pt-20"> {/* pt-20 to account for the Main Navbar if visible, or remove if standalone */}
-      {/* Sidebar */}
+    <div className="min-h-screen bg-[#0a0a0a] flex">
+      {/* SIDE NAVIGATION */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out pt-20 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-72 bg-black/40 backdrop-blur-3xl border-r border-white/5 transform transition-transform duration-500 ease-out pt-24 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
           } lg:translate-x-0 lg:static lg:inset-0`}
       >
-        <div className="h-full px-3 py-4 overflow-y-auto">
-          <div className="mb-6 px-4">
-            <h2 className="text-xs uppercase font-bold text-gray-400 tracking-wider">Main Menu</h2>
+        <div className="h-full px-6 py-6 flex flex-col">
+          <div className="mb-10 px-4">
+            <h2 className="text-[10px] uppercase font-black text-gray-600 tracking-[0.4em]">Subsystem Main</h2>
           </div>
-          <ul className="space-y-2 font-medium">
+
+          <ul className="space-y-3 flex-1">
             {menuItems.map((item) => (
               <li key={item.path}>
                 <Link
                   to={item.path}
-                  className={`flex items-center p-3 rounded-lg group transition-colors ${isActive(item.path)
-                    ? 'bg-rose-50 text-rose-600'
-                    : 'text-gray-900 hover:bg-gray-100'
+                  className={`flex items-center p-4 rounded-2xl group transition-all duration-300 border ${isActive(item.path)
+                      ? 'bg-red-600/10 border-red-500/20 text-white shadow-[0_0_20px_rgba(220,38,38,0.1)]'
+                      : 'text-gray-500 border-transparent hover:bg-white/5 hover:text-white'
                     }`}
                 >
-                  <item.icon className={`w-5 h-5 transition duration-75 ${isActive(item.path) ? 'text-rose-600' : 'text-gray-500 group-hover:text-gray-900'}`} />
-                  <span className="ms-3">{item.name}</span>
+                  <item.icon className={`w-5 h-5 transition-transform duration-500 ${isActive(item.path) ? 'text-red-500 group-hover:scale-110' : 'group-hover:scale-110'}`} />
+                  <span className="ms-4 font-black uppercase text-[10px] tracking-widest">{item.name}</span>
+                  {isActive(item.path) && (
+                    <motion.div layoutId="sidebar-active" className="ms-auto w-1.5 h-1.5 rounded-full bg-red-600 shadow-[0_0_10px_rgba(220,38,38,1)]" />
+                  )}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 pt-8 border-t border-gray-100 px-4">
-            <button className="flex items-center w-full p-2 text-gray-900 rounded-lg hover:bg-gray-100 group">
-              <LogOut className="w-5 h-5 text-gray-500 group-hover:text-red-600 transition" />
-              <span className="ms-3 group-hover:text-red-600 transition">Logout</span>
+          <div className="mt-auto pt-8 border-t border-white/5 px-4">
+            <button className="flex items-center w-full p-4 text-gray-500 hover:text-red-500 bg-white/2 hover:bg-red-600/10 border border-transparent hover:border-red-500/20 rounded-2xl transition-all group">
+              <LogOut className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+              <span className="ms-4 font-black uppercase text-[10px] tracking-widest">Terminate Session</span>
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Mobile Header (Sidebar Toggle + Title) */}
-        <div className="lg:hidden p-4 border-b border-gray-200 bg-white flex items-center justify-between">
-          <button onClick={toggleSidebar} className="text-gray-500 hover:bg-gray-100 p-2 rounded-lg">
-            <Menu className="w-6 h-6" />
+      {/* MAIN VIEWPORT */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        {/* Background blobs for the main content area */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-red-600/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-red-900/5 blur-[100px] rounded-full pointer-events-none -z-10"></div>
+
+        {/* Mobile Header */}
+        <div className="lg:hidden p-6 border-b border-white/5 bg-black/40 backdrop-blur-xl flex items-center justify-between z-30 pt-24">
+          <button onClick={toggleSidebar} className="text-white hover:bg-white/10 p-3 rounded-xl transition-all border border-white/10">
+            {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
-          <span className="font-semibold text-gray-900">Dashboard</span>
-          <div className="w-8"></div> {/* Spacer */}
+          <span className="font-black text-white uppercase tracking-tighter">System Console</span>
+          <div className="w-12"></div>
         </div>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-6 sm:p-10 lg:p-14 custom-scrollbar">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <Routes>
                 <Route path="/" element={<DashboardOverview />} />

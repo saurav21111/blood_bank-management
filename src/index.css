@@ -3,57 +3,69 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --blood-red: #7f1d1d;
+    --blood-light: #ef4444;
+    --dark-bg: #0a0a0a;
+    --glass-bg: rgba(20, 20, 20, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply bg-[#0a0a0a] text-slate-200 antialiased selection:bg-red-600 selection:text-white;
+    font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
 
 @layer components {
   .btn-premium {
-    @apply bg-black text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:bg-rose-600 hover:scale-105 active:scale-95 shadow-lg hover:shadow-rose-500/50;
+    @apply relative overflow-hidden bg-gradient-to-r from-red-700 to-red-900 text-white font-bold py-3 px-8 rounded-xl transition-all duration-500 transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(153,0,0,0.3)] hover:shadow-[0_0_30px_rgba(239,68,68,0.5)];
+  }
+
+  .glass-morphism {
+    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .shiny-border {
+    @apply relative border border-transparent bg-clip-padding;
+  }
+
+  .shiny-border::before {
+    content: "";
+    @apply absolute -inset-[1px] -z-10 rounded-[inherit] bg-gradient-to-r from-red-600/50 via-white/20 to-red-600/50;
   }
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #333;
+  border-radius: 5px;
+  border: 2px solid #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #444;
 }
 
 /* Floating Blood Cell Animation */
 @keyframes floatUp {
   0% {
-    transform: translateY(100vh) scale(0.5);
+    transform: translateY(110vh) translateX(0) scale(0.5);
     opacity: 0;
   }
-
-  20% {
-    opacity: 0.6;
-  }
-
-  50% {
-    opacity: 0.8;
-  }
-
-  80% {
-    opacity: 0.6;
-  }
-
+  20% { opacity: 0.4; }
+  50% { opacity: 0.6; transform: translateY(50vh) translateX(20px) scale(0.8); }
+  80% { opacity: 0.4; }
   100% {
-    transform: translateY(-20vh) scale(1.2);
+    transform: translateY(-20vh) translateX(-20px) scale(1.1);
     opacity: 0;
   }
 }
@@ -61,12 +73,18 @@
 .blood-cell {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
-  box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.3), 5px 5px 15px rgba(0, 0, 0, 0.1);
-  opacity: 0.8;
+  background: radial-gradient(circle at 30% 30%, #ff4d4d, #7f1d1d);
+  box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(127, 29, 29, 0.4);
+  opacity: 0.6;
   animation: floatUp linear infinite;
   z-index: 0;
+  pointer-events: none;
 }
 
-/* Generate multiple cells with different delays/sizes via CSS variable logic or just generic nth-child in usage if needed, 
-   but for React we will style them inline for randomness */
+/* Glass Card Style */
+.card-glass {
+  background: rgba(18, 18, 18, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+}

@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { User, Mail, Phone, MapPin, Droplet, Calendar, Edit, Save, X, Loader2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { User, Mail, Phone, MapPin, Droplet, Calendar, Edit, Save, X, Loader2, Award, Zap, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
-
+/**
+ * USER PROFILE COMPONENT
+ * Personal management suite for blood donors and account owners.
+ * Theme: 'Shiny Bloody' Dark Mode.
+ */
 const UserProfile = () => {
-    // Get real user data from AuthContext
     const { user: authUser, updateProfile, logout, loading: authLoading } = useAuth();
     const navigate = useNavigate();
     const [isEditing, setIsEditing] = useState(false);
@@ -19,7 +22,6 @@ const UserProfile = () => {
         bloodType: ''
     });
 
-    // Update form data when authUser changes
     useEffect(() => {
         if (authUser) {
             setFormData({
@@ -31,15 +33,14 @@ const UserProfile = () => {
         }
     }, [authUser]);
 
-    // Create display user object with real data + defaults
     const user = {
-        name: authUser?.name || "Guest User",
-        role: authUser?.role === 'admin' ? 'Administrator' : 'Blood Donor',
-        bloodType: authUser?.blood_type || "Not Set",
-        email: authUser?.email || "Not available",
-        phone: authUser?.phone || "Not set",
-        location: authUser?.location || "Not set",
-        lastDonation: "Not recorded",
+        name: authUser?.name || "LifeFlow Node",
+        role: authUser?.role === 'admin' ? 'Root Administrator' : 'Blood Guardian',
+        bloodType: authUser?.blood_type || "No Signature",
+        email: authUser?.email || "Encrypted",
+        phone: authUser?.phone || "No Link",
+        location: authUser?.location || "Not Tracked",
+        lastDonation: "None Recorded",
         donationsCount: 0,
         avatar: authUser?.avatar_url || null
     };
@@ -54,13 +55,13 @@ const UserProfile = () => {
                 bloodType: formData.bloodType
             });
             if (result.success) {
-                toast.success('Profile updated successfully!');
+                toast.success('Identity profile synchronized');
                 setIsEditing(false);
             } else {
-                toast.error(result.error || 'Failed to update profile');
+                toast.error(result.error || 'Update procedure failed');
             }
         } catch (error) {
-            toast.error('Failed to update profile');
+            toast.error('Sector update link lost');
         } finally {
             setSaving(false);
         }
@@ -68,268 +69,223 @@ const UserProfile = () => {
 
     if (authLoading) {
         return (
-            <div className="min-h-screen bg-slate-50 pt-24 flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-rose-600" />
+            <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
+                <Loader2 className="w-10 h-10 animate-spin text-red-600" />
+                <p className="text-[10px] font-black uppercase text-gray-500 tracking-[0.3em]">Accessing Personal Archives...</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
+        <div className="min-h-screen bg-[#0a0a0a] pt-32 pb-24 px-6 selection:bg-red-600">
+            {/* Background Ambience */}
+            <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-red-600/5 blur-[150px] rounded-full pointer-events-none -z-10"></div>
+            <div className="fixed bottom-0 left-0 w-[600px] h-[600px] bg-red-900/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+
+            <div className="max-w-4xl mx-auto space-y-8">
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-2xl shadow-xl overflow-hidden"
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="card-glass rounded-[3rem] border-white/5 overflow-hidden shadow-2xl relative"
                 >
-                    {/* Header Background */}
-                    <div className="h-32 bg-gradient-to-r from-rose-500 to-red-600"></div>
+                    {/* Header Decorative Banner */}
+                    <div className="h-48 bg-gradient-to-br from-red-600/20 via-red-900/20 to-black relative">
+                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+                        <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-[#0a0a0a]/80 to-transparent"></div>
+                    </div>
 
-                    <div className="px-6 sm:px-10 pb-10">
-                        <div className="relative flex justify-between items-end -mt-12 mb-8">
-                            <div className="flex items-end">
+                    <div className="px-10 pb-12 relative">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end -mt-20 mb-12 gap-8">
+                            <div className="flex flex-col md:flex-row items-end gap-8">
                                 <div className="relative group">
-                                    {user.avatar ? (
-                                        <img
-                                            src={user.avatar}
-                                            alt={user.name}
-                                            className="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-rose-100 flex items-center justify-center text-rose-600 text-5xl font-bold">
-                                            {user.name.charAt(0).toUpperCase()}
-                                        </div>
-                                    )}
+                                    <div className="w-40 h-40 rounded-[2.5rem] border-4 border-[#0a0a0a] shadow-[0_0_50px_rgba(0,0,0,0.5)] overflow-hidden bg-red-600/10 flex items-center justify-center relative group-hover:scale-105 transition-transform duration-500">
+                                        {user.avatar ? (
+                                            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User className="w-16 h-16 text-red-600/40" />
+                                        )}
 
-                                    {isEditing && (
-                                        <label className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={async (e) => {
-                                                    const file = e.target.files[0];
-                                                    if (!file) return;
-
-                                                    const formData = new FormData();
-                                                    formData.append('image', file);
-
-                                                    try {
-                                                        const token = localStorage.getItem('token');
-                                                        const res = await fetch('http://localhost:3001/api/upload/profile-image', {
-                                                            method: 'POST',
-                                                            headers: {
-                                                                'Authorization': `Bearer ${token}`
-                                                            },
-                                                            body: formData
-                                                        });
-                                                        const data = await res.json();
-                                                        if (res.ok) {
-                                                            toast.success('Profile image updated');
-                                                            updateProfile({ avatar_url: data.avatar_url });
-                                                        } else {
-                                                            toast.error(data.error || 'Failed to upload');
-                                                        }
-                                                    } catch (error) {
-                                                        toast.error('Upload failed');
-                                                    }
-                                                }}
-                                            />
-                                            <div className="text-white text-xs font-medium text-center">
-                                                <Edit className="w-6 h-6 mx-auto mb-1" />
-                                                Change
+                                        {isEditing && (
+                                            <div className="absolute inset-0 bg-red-600/40 backdrop-blur-sm flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                                <Edit className="w-8 h-8 text-white mb-2" />
+                                                <span className="text-[8px] font-black uppercase text-white tracking-widest">Update Photo</span>
                                             </div>
-                                        </label>
-                                    )}
-                                    <div className="absolute bottom-2 right-2 bg-green-500 w-5 h-5 rounded-full border-2 border-white" title="Online"></div>
+                                        )}
+                                    </div>
+                                    <div className="absolute -bottom-2 -right-2 bg-red-600 w-8 h-8 rounded-2xl border-4 border-[#0a0a0a] flex items-center justify-center shadow-lg">
+                                        <Zap className="w-4 h-4 text-white fill-white" />
+                                    </div>
                                 </div>
-                                <div className="ml-6 mb-2 hidden sm:block">
+
+                                <div className="mb-2">
                                     {isEditing ? (
                                         <input
                                             type="text"
                                             value={formData.name}
                                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            className="text-3xl font-bold text-gray-900 border-b-2 border-rose-500 bg-transparent focus:outline-none"
+                                            className="text-4xl font-black text-white bg-transparent border-b-2 border-red-600 focus:outline-none uppercase tracking-tighter"
                                         />
                                     ) : (
-                                        <h1 className="text-3xl font-bold text-gray-900">{user.name}</h1>
+                                        <h1 className="text-4xl font-black text-white uppercase tracking-tighter sm:leading-none">{user.name}</h1>
                                     )}
-                                    <p className="text-rose-600 font-medium flex items-center">
-                                        {user.role} <Droplet className="w-4 h-4 ml-1 fill-current" />
-                                    </p>
+                                    <div className="flex items-center gap-3 mt-3">
+                                        <span className="text-red-500 font-black uppercase text-[10px] tracking-[0.3em] flex items-center gap-2">
+                                            {user.role} <ShieldCheck className="w-3 h-3" />
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
-                            {isEditing ? (
-                                <div className="flex gap-2">
-                                    <button
-                                        onClick={() => setIsEditing(false)}
-                                        className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition flex items-center gap-2"
-                                    >
-                                        <X className="w-4 h-4" /> Cancel
+
+                            <div className="flex gap-4">
+                                {isEditing ? (
+                                    <>
+                                        <button onClick={() => setIsEditing(false)} className="px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all">Abort</button>
+                                        <button onClick={handleSave} disabled={saving} className="btn-premium px-10 py-4 flex items-center gap-3">
+                                            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                                            <span>Commit</span>
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button onClick={() => setIsEditing(true)} className="px-8 py-4 bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all group">
+                                        <Edit className="w-4 h-4 inline-block mr-2 group-hover:rotate-12 transition-transform" /> Modify Profile
                                     </button>
-                                    <button
-                                        onClick={handleSave}
-                                        disabled={saving}
-                                        className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-medium transition flex items-center gap-2 disabled:opacity-50"
-                                    >
-                                        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                                        Save
-                                    </button>
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={() => setIsEditing(true)}
-                                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition flex items-center gap-2"
-                                >
-                                    <Edit className="w-4 h-4" /> Edit Profile
-                                </button>
-                            )}
+                                )}
+                            </div>
                         </div>
 
-                        {/* Mobile Name */}
-                        <div className="sm:hidden mb-8">
-                            <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
-                            <p className="text-rose-600 font-medium">{user.role}</p>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                            {/* Left Column - Stats */}
-                            <div className="md:col-span-1 space-y-6">
-                                <div className="bg-gradient-to-br from-rose-50 to-red-50 rounded-xl p-6 border border-rose-100">
-                                    <p className="text-sm text-rose-600 font-semibold uppercase tracking-wider text-center mb-4">Blood Type</p>
-                                    {isEditing ? (
-                                        <div className="grid grid-cols-4 gap-2">
-                                            {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((type) => (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                            {/* STATS COLUMN */}
+                            <div className="space-y-8">
+                                <div className="p-8 rounded-[2rem] bg-gradient-to-br from-red-600/20 to-transparent border border-red-500/20 flex flex-col items-center">
+                                    <p className="text-[10px] font-black text-red-500 uppercase tracking-widest mb-6">Blood Signature</p>
+                                    <div className="relative group">
+                                        <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 2 }} className="absolute inset-0 bg-red-600/20 blur-xl rounded-full opacity-50"></motion.div>
+                                        <div className="relative w-24 h-24 flex items-center justify-center">
+                                            <Droplet className="w-24 h-24 text-red-600 fill-red-600/20" strokeWidth={1} />
+                                            <span className="absolute text-2xl font-black text-white mt-4">{user.bloodType}</span>
+                                        </div>
+                                    </div>
+                                    {isEditing && (
+                                        <div className="grid grid-cols-4 gap-2 mt-8 w-full">
+                                            {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(type => (
                                                 <button
                                                     key={type}
-                                                    type="button"
                                                     onClick={() => setFormData({ ...formData, bloodType: type })}
-                                                    className={`relative p-3 rounded-xl font-bold text-sm transition-all duration-200 ${formData.bloodType === type
-                                                        ? 'bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-lg shadow-rose-500/30 scale-105'
-                                                        : 'bg-white text-rose-700 border-2 border-rose-200 hover:border-rose-400 hover:bg-rose-50'
+                                                    className={`py-3 rounded-xl text-[10px] font-black transition-all border ${formData.bloodType === type ? 'bg-red-600 border-red-500 text-white' : 'bg-black/40 border-white/5 text-gray-500'
                                                         }`}
                                                 >
-                                                    <Droplet className={`w-4 h-4 mx-auto mb-1 ${formData.bloodType === type ? 'fill-white' : 'fill-rose-200'}`} />
                                                     {type}
                                                 </button>
                                             ))}
                                         </div>
-                                    ) : (
-                                        <div className="flex flex-col items-center">
-                                            <div className="relative">
-                                                <Droplet className="w-20 h-20 text-rose-600 fill-rose-100" />
-                                                <span className="absolute inset-0 flex items-center justify-center text-2xl font-extrabold text-rose-700 mt-2">
-                                                    {user.bloodType === 'Not Set' ? '?' : user.bloodType}
-                                                </span>
-                                            </div>
-                                            {user.bloodType === 'Not Set' && (
-                                                <p className="text-xs text-rose-400 mt-2">Click Edit to set your blood type</p>
-                                            )}
-                                        </div>
                                     )}
                                 </div>
 
-                                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                                    <h3 className="font-semibold text-gray-900 mb-4">Donation Stats</h3>
-                                    <div className="space-y-4">
-                                        <div>
-                                            <p className="text-sm text-gray-500">Total Donations</p>
-                                            <p className="text-xl font-bold text-gray-900">{user.donationsCount}</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-sm text-gray-500">Last Donation</p>
-                                            <p className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                                <Calendar className="w-4 h-4 text-gray-400" />
-                                                {user.lastDonation}
-                                            </p>
-                                        </div>
+                                <div className="card-glass p-8 rounded-[2rem] border-white/5 space-y-6">
+                                    <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-500 border-b border-white/5 pb-4">Lifecycle Stats</h3>
+                                    <div className="flex justify-between items-end">
+                                        <p className="text-[10px] font-black text-gray-600 uppercase">Donations</p>
+                                        <p className="text-3xl font-black text-white leading-none">{user.donationsCount}</p>
+                                    </div>
+                                    <div className="flex justify-between items-end">
+                                        <p className="text-[10px] font-black text-gray-600 uppercase">Last Link</p>
+                                        <p className="text-xs font-black text-gray-400 uppercase tracking-tighter">{user.lastDonation}</p>
                                     </div>
                                 </div>
-
-                                {/* Google Account Badge */}
-                                {authUser?.google_id && (
-                                    <div className="bg-blue-50 rounded-xl p-4 border border-blue-100 flex items-center gap-3">
-                                        <svg className="w-6 h-6" viewBox="0 0 24 24">
-                                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                                        </svg>
-                                        <div>
-                                            <p className="text-xs text-blue-600 font-medium">Connected with Google</p>
-                                            <p className="text-sm text-gray-700">{authUser.email}</p>
-                                        </div>
-                                    </div>
-                                )}
                             </div>
 
-                            {/* Right Column - Info */}
-                            <div className="md:col-span-2 space-y-8">
-                                <div>
-                                    <h3 className="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Contact Information</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                        <div className="flex items-start space-x-3">
-                                            <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
-                                            <div>
-                                                <p className="text-sm font-medium text-gray-500">Email</p>
-                                                <p className="text-gray-900">{user.email}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start space-x-3">
-                                            <Phone className="w-5 h-5 text-gray-400 mt-0.5" />
-                                            <div className="flex-1">
-                                                <p className="text-sm font-medium text-gray-500">Phone</p>
-                                                {isEditing ? (
-                                                    <input
-                                                        type="tel"
-                                                        value={formData.phone}
-                                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                        placeholder="Enter phone number"
-                                                        className="text-gray-900 border-b border-gray-300 focus:border-rose-500 focus:outline-none w-full"
-                                                    />
-                                                ) : (
-                                                    <p className="text-gray-900">{user.phone}</p>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start space-x-3">
-                                            <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
-                                            <div className="flex-1">
-                                                <p className="text-sm font-medium text-gray-500">Location</p>
-                                                {isEditing ? (
-                                                    <input
-                                                        type="text"
-                                                        value={formData.location}
-                                                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                                                        placeholder="Enter location"
-                                                        className="text-gray-900 border-b border-gray-300 focus:border-rose-500 focus:outline-none w-full"
-                                                    />
-                                                ) : (
-                                                    <p className="text-gray-900">{user.location}</p>
-                                                )}
-                                            </div>
-                                        </div>
+                            {/* DETAILS COLUMN */}
+                            <div className="md:col-span-2 space-y-12">
+                                <div className="space-y-8">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-1 h-4 bg-red-600 rounded-full"></div>
+                                        <h3 className="text-sm font-black uppercase tracking-widest text-white">Encrypted Data</h3>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                                        <DetailItem icon={Mail} label="Comms Channel" value={user.email} />
+                                        <DetailEditItem
+                                            icon={Phone}
+                                            label="Phone Secure"
+                                            value={user.phone}
+                                            isEditing={isEditing}
+                                            inputValue={formData.phone}
+                                            onChange={(v) => setFormData({ ...formData, phone: v })}
+                                        />
+                                        <DetailEditItem
+                                            icon={MapPin}
+                                            label="Geo Coordinates"
+                                            value={user.location}
+                                            isEditing={isEditing}
+                                            inputValue={formData.location}
+                                            onChange={(v) => setFormData({ ...formData, location: v })}
+                                            colSpan={2}
+                                        />
                                     </div>
                                 </div>
 
-                                <div>
-                                    <h3 className="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Badges & Achievements</h3>
+                                <div className="space-y-8">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-1 h-4 bg-red-600 rounded-full"></div>
+                                        <h3 className="text-sm font-black uppercase tracking-widest text-white">System Credentials</h3>
+                                    </div>
                                     <div className="flex flex-wrap gap-4">
-                                        {['New Member', 'Verified Account'].map((badge) => (
-                                            <div key={badge} className="px-4 py-2 bg-yellow-50 text-yellow-700 border border-yellow-200 rounded-full text-sm font-medium flex items-center gap-2">
-                                                <span className="text-xl">🎖️</span> {badge}
-                                            </div>
-                                        ))}
+                                        <Badge label="Validated Identity" icon={ShieldCheck} primary />
+                                        <Badge label="Early Adopter" icon={Award} />
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </motion.div>
+
+                <div className="text-center">
+                    <button className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-700 hover:text-red-500 transition-colors">Terminate Profile Session // Request Data Purge</button>
+                </div>
             </div>
         </div>
     );
 };
 
-export default UserProfile;
+const DetailItem = ({ icon: Icon, label, value }) => (
+    <div className="flex items-start gap-4">
+        <div className="p-3 bg-white/5 rounded-xl border border-white/5 transition-transform group-hover:scale-110">
+            <Icon className="w-5 h-5 text-gray-500" />
+        </div>
+        <div>
+            <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1">{label}</p>
+            <p className="text-sm font-bold text-white">{value}</p>
+        </div>
+    </div>
+);
 
+const DetailEditItem = ({ icon: Icon, label, value, isEditing, inputValue, onChange, colSpan }) => (
+    <div className={`flex items-start gap-4 ${colSpan === 2 ? 'sm:col-span-2' : ''}`}>
+        <div className="p-3 bg-white/5 rounded-xl border border-white/5">
+            <Icon className="w-5 h-5 text-gray-500" />
+        </div>
+        <div className="flex-1">
+            <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1">{label}</p>
+            {isEditing ? (
+                <input
+                    type="text"
+                    value={inputValue}
+                    onChange={(e) => onChange(e.target.value)}
+                    className="w-full bg-transparent border-b border-red-600 text-sm font-bold text-white outline-none py-1"
+                />
+            ) : (
+                <p className="text-sm font-bold text-white">{value}</p>
+            )}
+        </div>
+    </div>
+);
+
+const Badge = ({ label, icon: Icon, primary }) => (
+    <div className={`flex items-center gap-3 px-6 py-3 rounded-2xl border ${primary ? 'bg-red-600/20 border-red-500/30 text-red-500' : 'bg-white/5 border-white/5 text-gray-600'
+        }`}>
+        <Icon className="w-4 h-4" />
+        <span className="text-[10px] font-black uppercase tracking-widest">{label}</span>
+    </div>
+);
+
+export default UserProfile;

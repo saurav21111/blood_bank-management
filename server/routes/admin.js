@@ -5,7 +5,7 @@ import pool from '../config/db.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'blood-bank-jwt-secret';
-const ADMIN_PASSWORD = '250621';
+const ADMIN_PASSWORD = '123456';
 
 // Admin Login
 router.post('/login', async (req, res) => {

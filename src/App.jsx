@@ -91,34 +91,39 @@ const AppContent = () => {
 
   return (
     <BrowserRouter>
+      {/* 
+          APPLICATION ROUTING STRUCTURE 
+          - Unauthenticated users: Guided to Login/Register
+          - Authenticated users: Access to full Blood Bank system
+      */}
       <Routes>
-        {/* OAuth Callback Route */}
+        {/* OAuth Callback Route: Handles tokens from external providers like Google */}
         <Route path="/auth/callback" element={<AuthCallback />} />
 
-        {/* Admin Routes (always accessible) */}
+        {/* Admin Section: Management portal for system administrators */}
         <Route path="/admin" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
-        {/* Auth Flow */}
+        {/* 
+            UNAUTHENTICATED FLOW 
+            - Always starts with Login
+            - Registered users can sign in, new users can create account
+        */}
         {!isLoggedIn && (
           <>
-            <Route
-              path="/"
-              element={
-                !showLoginFlow ? (
-                  <FrontPage onLogin={() => setShowLoginFlow(true)} />
-                ) : (
-                  <Login onConnect={handleLogin} />
-                )
-              }
-            />
+            {/* Removed FrontPage (Emergency Pop-up) as per user request */}
+            <Route path="/" element={<Login onConnect={handleLogin} />} />
             <Route path="/login" element={<Login onConnect={handleLogin} />} />
             <Route path="/register" element={<Register />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         )}
 
-        {/* Main Application Routes */}
+        {/* 
+            AUTHENTICATED FLOW 
+            - Protected routes requiring a valid login token
+            - Includes Main Navbar and specific dashboards
+        */}
         {isLoggedIn && (
           <>
             <Route
@@ -127,17 +132,22 @@ const AppContent = () => {
                 <>
                   <Navbar onLogout={handleLogout} isBloodBankUser={isBloodBankUser} />
                   <Routes>
+                    {/* Landing page for logged in users */}
                     <Route path="/" element={<Home />} />
+
+                    {/* Redirect auth pages if already logged in */}
                     <Route path="/login" element={<Navigate to="/" replace />} />
                     <Route path="/register" element={<Navigate to="/" replace />} />
+
+                    {/* User Dashboards and Profile */}
                     <Route path="/dashboard/*" element={<Dashboard />} />
                     <Route path="/profile" element={<UserProfile />} />
                     <Route path="/complete-profile" element={<CompleteProfile />} />
 
-                    {/* Routes based on user type */}
+                    {/* ROLE-BASED ACCESS CONTROL (RBAC) */}
                     {isBloodBankUser ? (
                       <>
-                        {/* Blood Bank User Routes */}
+                        {/* Blood Bank Specific Routes */}
                         <Route path="/bank-dashboard" element={<BloodBankDashboard />} />
                         <Route path="/donor" element={<Navigate to="/bank-dashboard" replace />} />
                         <Route path="/request" element={<Navigate to="/bank-dashboard" replace />} />
@@ -145,7 +155,7 @@ const AppContent = () => {
                       </>
                     ) : (
                       <>
-                        {/* Normal User Routes */}
+                        {/* General User Specific Routes */}
                         <Route path="/donor" element={<BloodDonor />} />
                         <Route path="/request" element={<BloodRequest />} />
                         <Route path="/bank" element={<BloodBank />} />
@@ -153,6 +163,7 @@ const AppContent = () => {
                       </>
                     )}
 
+                    {/* Catch-all redirect to home */}
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </>
@@ -165,6 +176,10 @@ const AppContent = () => {
   );
 };
 
+/**
+ * ROOT APPLICATION COMPONENT
+ * Wraps the app with necessary Context Providers for Authentication and Realtime updates
+ */
 function App() {
   return (
     <AuthProvider>

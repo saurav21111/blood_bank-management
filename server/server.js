@@ -7,10 +7,16 @@ import { Server } from 'socket.io';
 import dotenv from 'dotenv';
 import passport from 'passport';
 
-// Load environment variables
+/**
+ * LIFEFLOW BACKEND SERVER
+ * Core entry point for the Blood Bank Management System API.
+ * Handles HTTP requests, Socket.IO realtime events, and authentication.
+ */
+
+// Load environment configuration
 dotenv.config();
 
-// Import routes
+// ROUTE DEFINITIONS
 import authRoutes from './routes/auth.js';
 import donorRoutes from './routes/donors.js';
 import requestRoutes from './routes/requests.js';
@@ -20,22 +26,17 @@ import locationRoutes from './routes/locations.js';
 import uploadRoutes from './routes/upload.js';
 import bloodBankUserRoutes from './routes/bloodBankUser.js';
 
-// Import middleware
+// MIDDLEWARE & CONFIG
 import { errorHandler } from './middleware/errorHandler.js';
-
-// Import database
 import { testConnection } from './config/db.js';
-
-// Import passport config
 import './config/passport.js';
-
-// Import socket setup
 import { setupSocket } from './socket/index.js';
 
 const app = express();
 const httpServer = createServer(app);
 
-// Socket.IO setup
+// REALTIME ENGINE SETUP (Socket.IO)
+// Enables instant notifications for blood requests and donor updates
 const io = new Server(httpServer, {
     cors: {
         origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -43,80 +44,76 @@ const io = new Server(httpServer, {
     }
 });
 
-// Make io accessible to routes
+// Broadcast 'io' instance to all express routes
 app.set('io', io);
 
-// Middleware
+// GLOBAL MIDDLEWARES
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true
 }));
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '10mb' })); // Higher limit for avatar uploads
 app.use(cookieParser());
 
-// Session configuration for Passport OAuth
+// SESSION CONFIGURATION
+// Essential for Passport.js OAuth workflows (Google Login)
 app.use(session({
     secret: process.env.SESSION_SECRET || 'blood-bank-session-secret',
     resave: false,
     saveUninitialized: false,
     cookie: {
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours persistence
     }
 }));
 
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Health check endpoint
+// SYSTEM HEALTH MONITOR
 app.get('/api/health', (req, res) => {
     res.json({
-        status: 'ok',
+        status: 'active',
         timestamp: new Date().toISOString(),
-        environment: process.env.NODE_ENV
+        environment: process.env.NODE_ENV || 'development'
     });
 });
 
-// API Routes
-app.use('/auth', authRoutes);
-app.use('/api/donors', donorRoutes);
-app.use('/api/requests', requestRoutes);
-app.use('/api/banks', bankRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/locations', locationRoutes);
-app.use('/api/upload', uploadRoutes);
-app.use('/api/blood-bank-user', bloodBankUserRoutes);
+// ROUTE REGISTRATION
+app.use('/auth', authRoutes); // Authentication, OTP, and Profile
+app.use('/api/donors', donorRoutes); // Donor registry management
+app.use('/api/requests', requestRoutes); // Blood request broadcasting
+app.use('/api/banks', bankRoutes); // Inventory and Stock tracking
+app.use('/api/admin', adminRoutes); // Administrative controls
+app.use('/api/locations', locationRoutes); // Regional and Spatial data
+app.use('/api/upload', uploadRoutes); // Cloudinary asset handling
+app.use('/api/blood-bank-user', bloodBankUserRoutes); // Manager-specific ops
 
-// Error handling middleware
+// FINAL ERROR HANDLER (Catches all unhandled exceptions)
 app.use(errorHandler);
 
-// Setup Socket.IO
+// INITIALIZE SOCKET EVENTS
 setupSocket(io);
 
-// Start server
+// SERVER INITIALIZATION SEQUENCE
 const PORT = process.env.PORT || 3001;
 
 const startServer = async () => {
     try {
-        // Test database connection
+        // Step 1: Verify Database connectivity
         await testConnection();
-        console.log('✅ Database connected successfully');
+        console.log('--- DATABASE SYNC SUCCESSFUL ---');
 
+        // Step 2: Bind to port
         httpServer.listen(PORT, () => {
-            console.log(`🚀 Server running on port ${PORT}`);
-            console.log(`📡 Socket.IO ready`);
-            console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
+            console.log(`--- LIFEFLOW BACKEND ACTIVE ON PORT ${PORT} ---`);
+            console.log(`--- ENVIRONMENT: ${process.env.NODE_ENV || 'DEVELOPMENT'} ---`);
         });
     } catch (error) {
-        console.error('❌ Failed to start server:', error.message);
-        console.log('⚠️  Server starting without database connection...');
-
-        httpServer.listen(PORT, () => {
-            console.log(`🚀 Server running on port ${PORT} (database not connected)`);
-        });
+        console.error('--- CRITICAL SYSTEM STARTUP ERROR ---');
+        console.error(error);
+        process.exit(1);
     }
 };
 
 startServer();
-
-export { io };

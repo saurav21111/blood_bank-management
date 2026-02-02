@@ -31,6 +31,8 @@ CREATE TABLE users (
     avatar_url TEXT,
     avatar_data LONGBLOB,
     role ENUM('user', 'admin', 'donor') DEFAULT 'user',
+    user_type ENUM('normal', 'blood_bank') DEFAULT 'normal',
+    blood_bank_id INT,
     google_id VARCHAR(255),
     email_verified BOOLEAN DEFAULT FALSE,
     otp_code VARCHAR(6),

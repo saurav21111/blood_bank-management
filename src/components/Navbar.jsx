@@ -72,39 +72,40 @@ const Navbar = ({ onLogout, isBloodBankUser }) => {
   };
 
   return (
-    <nav className="fixed w-full z-50 top-0 start-0 border-b border-gray-200/50 bg-white/80 backdrop-blur-md shadow-sm transition-all duration-300">
+    <nav className="fixed w-full z-50 top-0 start-0 border-b border-white/5 bg-black/40 backdrop-blur-xl transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between mx-auto p-4">
+          {/* LOGO SECTION */}
           <Link to="/" className="flex items-center space-x-3 rtl:space-x-reverse group">
             <div className="relative">
-              <Droplet className="h-8 w-8 text-rose-600 group-hover:scale-110 transition-transform duration-300" fill="currentColor" />
-              <div className="absolute inset-0 bg-rose-400 blur-lg opacity-20 group-hover:opacity-40 transition-opacity rounded-full"></div>
+              <Droplet className="h-8 w-8 text-red-600 group-hover:scale-125 group-hover:rotate-12 transition-all duration-500" fill="currentColor" />
+              <div className="absolute inset-0 bg-red-600 blur-xl opacity-0 group-hover:opacity-40 transition-opacity rounded-full"></div>
             </div>
-            <span className="self-center text-2xl font-bold whitespace-nowrap text-gray-900 tracking-tight">
-              Life<span className="text-rose-600">Flow</span>
+            <span className="self-center text-2xl font-black whitespace-nowrap text-white tracking-tighter">
+              Life<span className="text-red-600">Flow</span>
             </span>
           </Link>
 
+          {/* MOBILE TOGGLE */}
           <button
             onClick={toggleMenu}
             type="button"
-            className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200"
-            aria-controls="navbar-default"
-            aria-expanded={isOpen}
+            className="inline-flex items-center p-2 w-10 h-10 justify-center text-gray-400 rounded-lg md:hidden hover:bg-white/10 focus:outline-none"
           >
             <span className="sr-only">Open main menu</span>
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
 
-          <div className="hidden w-full md:block md:w-auto" id="navbar-default">
-            <ul className="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-transparent items-center">
+          {/* DESKTOP NAV LINKS */}
+          <div className="hidden w-full md:block md:w-auto">
+            <ul className="flex items-center space-x-8">
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className={`block py-2 px-3 rounded md:p-0 transition-colors duration-200 ${isActive(link.path)
-                      ? 'text-rose-600 font-semibold'
-                      : 'text-gray-900 hover:text-rose-600'
+                    className={`text-sm font-bold uppercase tracking-widest transition-all duration-300 hover:text-red-500 ${isActive(link.path)
+                      ? 'text-red-600'
+                      : 'text-gray-400'
                       }`}
                   >
                     {link.name}
@@ -112,33 +113,30 @@ const Navbar = ({ onLogout, isBloodBankUser }) => {
                 </li>
               ))}
 
-              {/* User Type Badge */}
+              {/* USER TYPE BADGE */}
               {(isBloodBankUser || authUser?.user_type === 'blood_bank') && (
                 <li>
-                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-medium">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-red-600/20 text-red-500 border border-red-500/30 rounded-full text-[10px] font-black uppercase tracking-widest">
                     <Building2 className="w-3 h-3" /> Bank Manager
                   </span>
                 </li>
               )}
 
-              {/* Profile Avatar with Dropdown */}
+              {/* PROFILE DROPDOWN */}
               <li className="relative" ref={profileMenuRef}>
                 <button
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className={`flex items-center gap-2 focus:outline-none ${isActive('/profile') ? 'ring-2 ring-rose-500 ring-offset-2 rounded-full' : ''}`}
-                  title={authUser?.email || 'Profile'}
+                  className={`relative p-[2px] rounded-full bg-gradient-to-tr from-red-600 to-transparent transition-all hover:scale-110 ${isActive('/profile') ? 'from-red-600 to-white' : ''}`}
                 >
-                  {authUser?.avatar_url ? (
-                    <img
-                      src={authUser.avatar_url}
-                      alt={authUser.name || 'Profile'}
-                      className="w-10 h-10 rounded-full border-2 border-rose-200 hover:border-rose-400 transition-colors object-cover"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center text-white font-bold text-sm border-2 border-rose-200 hover:border-rose-400 transition-colors shadow-md">
-                      {getUserInitial()}
-                    </div>
-                  )}
+                  <div className="bg-[#0a0a0a] rounded-full p-1">
+                    {authUser?.avatar_url ? (
+                      <img src={authUser.avatar_url} alt="Profile" className="w-8 h-8 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white font-black text-sm">
+                        {getUserInitial()}
+                      </div>
+                    )}
+                  </div>
                 </button>
 
                 {/* Dropdown Menu */}

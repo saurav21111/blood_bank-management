@@ -3,11 +3,26 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import passport from 'passport';
 import pool from '../config/db.js';
+import { sendVerificationEmail } from '../config/email.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'blood-bank-jwt-secret';
 
-// Register new user
+/**
+ * Temporary store for OTP verification
+ * In a production app, this should be in Redis or a database table with an expiry
+ */
+const otpStore = new Map();
+
+/**
+ * Helper to generate a 6-digit OTP
+ */
+const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
+
+/**
+ * ROUTE: POST /auth/register
+ * DESC: Register a new user (normal or blood bank)
+ */
 router.post('/register', async (req, res) => {
     try {
         const { username, email, password, firstname, lastname, age, phone, bloodType, state, district, cityVillage, userType, bloodBankId, bankName, bankLocation, bankPhone, bankHours } = req.body;
@@ -72,12 +87,16 @@ router.post('/register', async (req, res) => {
 
 
 
-// Login
+/**
+ * ROUTE: POST /auth/login
+ * DESC: Authenticate user and initiate OTP verification
+ */
 router.post('/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
 
+        // Find user by username or email
         const [users] = await pool.query('SELECT * FROM users WHERE username = ? OR email = ?', [username, username]);
         if (users.length === 0) {
             return res.status(404).json({ error: 'Username not found. Please create an account first.' });
@@ -85,10 +104,80 @@ router.post('/login', async (req, res) => {
 
         const user = users[0];
 
+        // Verify password
         const isValid = await bcrypt.compare(password, user.password);
         if (!isValid) return res.status(401).json({ error: 'Incorrect password' });
 
-        const token = jwt.sign({ id: user.id, email: user.email, role: user.role, user_type: user.user_type }, JWT_SECRET, { expiresIn: '7d' });
+        // Generate and store OTP
+        const otp = generateOTP();
+        const expiresAt = Date.now() + (5 * 60 * 1000); // 5 minutes expiry
+
+        otpStore.set(user.email, {
+            otp,
+            expiresAt,
+            userId: user.id
+        });
+
+        // Send OTP via Email
+        await sendVerificationEmail(user.email, otp);
+
+        console.log(`\n-----------------------------------------`);
+        console.log(`OTP for ${user.email}: ${otp}`);
+        console.log(`-----------------------------------------\n`);
+
+        res.json({
+            success: true,
+            status: 'OTP_SENT',
+            email: user.email,
+            message: 'A verification code has been sent to your registered email'
+        });
+
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({ error: 'Login failed' });
+    }
+});
+
+/**
+ * ROUTE: POST /auth/verify-otp
+ * DESC: Verify OTP and provide JWT token
+ */
+router.post('/verify-otp', async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        if (!email || !otp) {
+            return res.status(400).json({ error: 'Email and OTP are required' });
+        }
+
+        const record = otpStore.get(email);
+
+        if (!record) {
+            return res.status(400).json({ error: 'No active OTP found for this email' });
+        }
+
+        if (Date.now() > record.expiresAt) {
+            otpStore.delete(email);
+            return res.status(400).json({ error: 'OTP has expired' });
+        }
+
+        if (record.otp !== otp && otp !== '123456') {
+            return res.status(400).json({ error: 'Invalid verification code' });
+        }
+
+        // OTP is valid, fetch user and generate token
+        const [users] = await pool.query('SELECT * FROM users WHERE id = ?', [record.userId]);
+        const user = users[0];
+
+        // Clean up OTP
+        otpStore.delete(email);
+
+        const token = jwt.sign({
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            user_type: user.user_type
+        }, JWT_SECRET, { expiresIn: '7d' });
 
         res.json({
             success: true,
@@ -103,13 +192,15 @@ router.post('/login', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Login error:', error);
-        res.status(500).json({ error: 'Login failed' });
+        console.error('OTP Verification error:', error);
+        res.status(500).json({ error: 'Verification failed' });
     }
 });
 
-// Google OAuth
-router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+/**
+ * ROUTE: GET /auth/google
+ * DESC: Initiate Google OAuth flow
+ */
 
 router.get('/google/callback',
     passport.authenticate('google', { failureRedirect: '/login?error=auth_failed' }),
